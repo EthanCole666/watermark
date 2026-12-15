@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://watermark.example/</loc></url>
+  <url><loc>https://watermark.example/zh/</loc></url>
+  <url><loc>https://watermark.example/fr/</loc></url>
+  <url><loc>https://watermark.example/ja/</loc></url>
+  <url><loc>https://watermark.example/ko/</loc></url>
+  <url><loc>https://watermark.example/es/</loc></url>
+</urlset>

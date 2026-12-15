@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poner una marca de agua en una foto, en el navegador</title>
+  <meta name="description" content="Añade texto a una foto en el navegador. La foto y las palabras que escribes se quedan en este dispositivo: no se suben ni se guardan.">
+  <link rel="canonical" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="en" href="https://watermark.example/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="fr" href="https://watermark.example/fr/">
+    <link rel="alternate" hreflang="ja" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="ko" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="es" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="x-default" href="https://watermark.example/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Poner una marca de agua en una foto, en el navegador">
+  <meta property="og:description" content="Añade texto a una foto en el navegador. La foto y las palabras que escribes se quedan en este dispositivo: no se suben ni se guardan.">
+  <meta property="og:url" content="https://watermark.example/es/">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Poner una marca de agua en una foto, en el navegador">
+  <meta name="twitter:description" content="Añade texto a una foto en el navegador. La foto y las palabras que escribes se quedan en este dispositivo: no se suben ni se guardan.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Marca de agua","description":"Añade texto a una foto en el navegador. La foto y las palabras que escribes se quedan en este dispositivo: no se suben ni se guardan.","url":"https://watermark.example/es/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Marca de agua</h1>
+        <p>La foto se queda en este dispositivo</p>
+      </div>
+      <nav class="langs" aria-label="Idiomas"><a href="../" data-lang-link="en">English</a><a href="../zh/" data-lang-link="zh">中文</a><a href="../fr/" data-lang-link="fr">Français</a><a href="../ja/" data-lang-link="ja">日本語</a><a href="../ko/" data-lang-link="ko">한국어</a><a href="./" data-lang-link="es" aria-current="page">Español</a></nav>
+      <div class="lang-offer" id="langOffer" hidden>
+        <a id="langOfferLink" href=""></a>
+        <button type="button" id="langOfferClose" aria-label="Cerrar">×</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="plate is-empty" id="plate">
+        <canvas id="view" hidden draggable="false"></canvas>
+        <div class="empty" id="empty">
+          <p>Pon una foto en la mesa</p>
+          <span>También puedes soltar un archivo en este marco</span>
+          <button type="button" class="pick" id="pickEmpty">Elegir foto</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rail">
+      <div class="rail-body">
+        <section class="file-line">
+          <button type="button" class="quiet" id="pickRail">Elegir foto</button>
+          <p class="meta" id="fileMeta">No hay foto</p>
+        </section>
+        <section>
+          <h2>Colocación</h2>
+          <div class="modes" role="radiogroup" aria-label="Colocación">
+            <button type="button" role="radio" data-mode="single" aria-checked="true">Una sola</button>
+            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">Repetir</button>
+          </div>
+          <p class="keep" id="keep"></p>
+        </section>
+        <section>
+          <h2>Texto</h2>
+          <div class="field">
+            <label for="text">Palabras</label>
+            <input class="text-input" id="text" type="text" value="Marca de agua" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="color">Color</label>
+              <input id="color" type="color" value="#ffffff">
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="opacity">Opacidad</label>
+                <output id="opacityValue" for="opacity">40%</output>
+              </div>
+              <input id="opacity" type="range" min="0" max="100" step="1" value="40">
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 id="modeHeading">Una sola</h2>
+          <div class="field">
+            <div class="field-top">
+              <label for="font">Tamaño</label>
+              <output id="fontValue" for="font">4.0%</output>
+            </div>
+            <input id="font" type="range" min="1" max="20" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <label for="angle">Ángulo</label>
+              <span class="aside">En sentido horario es positivo</span>
+              <output id="angleValue" for="angle">0°</output>
+            </div>
+            <input id="angle" type="range" min="-180" max="180" step="1" value="0">
+          </div>
+          <div class="field" id="wordField" hidden>
+            <div class="field-top">
+              <label for="wordGap">Espacio entre palabras</label>
+              <output id="wordValue" for="wordGap">8.0%</output>
+            </div>
+            <input id="wordGap" type="range" min="0" max="40" step="0.5" value="8">
+          </div>
+          <div class="field" id="lineField" hidden>
+            <div class="field-top">
+              <label for="lineGap">Espacio entre líneas</label>
+              <output id="lineValue" for="lineGap">18.0%</output>
+            </div>
+            <input id="lineGap" type="range" min="0" max="40" step="0.5" value="18">
+          </div>
+          <p class="hint" id="positionHint"></p>
+        </section>
+      </div>
+      <div class="actions">
+        <p class="status" id="status" role="status"></p>
+        <button type="button" class="primary" id="download" disabled>Descargar</button>
+        <button type="button" class="quiet" id="reset">Restablecer</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="explain">
+    <h2>Cómo se usa</h2>
+    <p>La foto y las palabras que escribes se quedan en este dispositivo. No se suben ni se guardan.</p>
+    <ol>
+      <li>Elige una foto.</li>
+      <li>Coloca un solo texto, o repítelo por toda la imagen.</li>
+      <li>Descarga un archivo nuevo. El original no se mueve.</li>
+    </ol>
+  </footer>
+  <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif">
+  <script>window.WM_PAGE="es";window.WM_STRINGS={"htmlLang":"es","ogLocale":"es_ES","hreflang":"es","short":"Español","title":"Poner una marca de agua en una foto, en el navegador","description":"Añade texto a una foto en el navegador. La foto y las palabras que escribes se quedan en este dispositivo: no se suben ni se guardan.","h1":"Marca de agua","tagline":"La foto se queda en este dispositivo","emptyTitle":"Pon una foto en la mesa","emptyHint":"También puedes soltar un archivo en este marco","choose":"Elegir foto","change":"Cambiar foto","noImage":"No hay foto","place":"Colocación","single":"Una sola","tile":"Repetir","text":"Texto","content":"Palabras","defaultText":"Marca de agua","color":"Color","opacity":"Opacidad","size":"Tamaño","angle":"Ángulo","clockwise":"En sentido horario es positivo","wordGap":"Espacio entre palabras","lineGap":"Espacio entre líneas","download":"Descargar","reset":"Restablecer","exporting":"Exportando","position":"Posición {x} %, {y} %. Arrastra el texto sobre la foto.","positionClip":"Posición {x} %, {y} %. El texto es más ancho que la foto: queda centrado y recortado.","tileHint":"El patrón está centrado. No se puede arrastrar la repetición.","keepTile":"Repetición guardada — tamaño {size} · ángulo {angle}° · espacio entre palabras {word} · espacio entre líneas {line}","keepSingle":"Sello guardado — tamaño {size} · ángulo {angle}° · posición {x} %, {y} %","aboutPx":" · unos {n} px","fileMeta":"{w} × {h} px · descarga {plan}","jpegLabel":"JPEG, calidad 0,92","webpLabel":"WebP, calidad 0,92","gifLabel":"PNG, solo el primer fotograma","badType":"Solo se aceptan JPEG, PNG, WebP y GIF. Usa un JPEG o un PNG.","cantOpen":"Este navegador no abre esa imagen. Usa un JPEG o un PNG.","onlyFirst":"Se soltaron varios archivos. Solo se usó el primero.","tooBig":"Un lado supera el límite del lienzo. No se redujo la imagen y no se exportó nada.","exportFail":"Este navegador no pudo exportar el archivo.","started":"Descarga iniciada: {name}","dropOnTable":"Suelta la foto sobre la mesa para cambiarla.","previewSingle":"Vista previa, una marca","previewTile":"Vista previa, marca repetida","seoH2":"Cómo se usa","privacy":"La foto y las palabras que escribes se quedan en este dispositivo. No se suben ni se guardan.","step1":"Elige una foto.","step2":"Coloca un solo texto, o repítelo por toda la imagen.","step3":"Descarga un archivo nuevo. El original no se mueve.","switchLabel":"Continuar en español","langLabel":"Idiomas","close":"Cerrar"};window.WM_LANGS=[{"code":"en","href":"../","offer":"Continue in English"},{"code":"zh","href":"../zh/","offer":"用简体中文打开"},{"code":"fr","href":"../fr/","offer":"Continuer en français"},{"code":"ja","href":"../ja/","offer":"日本語で開く"},{"code":"ko","href":"../ko/","offer":"한국어로 보기"},{"code":"es","href":"./","offer":"Continuar en español"}];</script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,937 +1,138 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>水印</title>
-  <style>
-:root {
-  --room: #e7ebf0;
-  --stage: #d5dbe3;
-  --surface: #f7f8f9;
-  --ink: #1a2332;
-  --muted: #3d4a5c;
-  --line: #d5dce3;
-  --line-strong: #c5ced6;
-  --track: #c5ced6;
-  --action: #1e3a5f;
-  --action-hover: #16304f;
-  --danger: #9f1239;
-  --radius: 10px;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-  background: var(--room);
-  color: var(--ink);
-  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-}
-h1, h2, p { margin: 0; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-[hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
-}
-.app {
-  height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-header {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 14px 24px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-h1 { font-size: 20px; font-weight: 600; }
-header p { color: var(--muted); font-size: 14px; }
-.stage {
-  grid-column: 1;
-  grid-row: 2;
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: 28px;
-  background: var(--stage);
-}
-.plate { position: relative; display: grid; width: fit-content; max-width: 100%; max-height: 100%; }
-.plate.is-empty {
-  width: min(480px, 100%);
-  aspect-ratio: 4 / 3;
-  background: var(--surface);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(26, 35, 50, 0.06), 0 12px 32px rgba(26, 35, 50, 0.08);
-}
-.plate.hot { outline: 2px solid var(--action); outline-offset: 6px; }
-.plate > canvas, .plate > .empty { grid-area: 1 / 1; }
-canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  user-select: none;
-  touch-action: none;
-  box-shadow: 0 10px 28px rgba(26, 35, 50, 0.16);
-}
-.empty {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 28px;
-  text-align: center;
-}
-.empty p { font-size: 18px; }
-.empty span { color: var(--muted); font-size: 14px; }
-.rail {
-  grid-column: 2;
-  grid-row: 2;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  color: var(--ink);
-  color-scheme: light;
-  border-left: 1px solid var(--line);
-}
-.rail-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 6px; }
-.rail section { padding: 6px 0; }
-.rail section + section { border-top: 1px solid var(--line); }
-h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-.file-line { display: flex; align-items: center; gap: 10px; padding-top: 10px; }
-.file-line .quiet { flex: none; min-height: 36px; padding: 0 12px; }
-.file-line .meta { margin-top: 0; }
-.modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 4px;
-  background: var(--room);
-  border-radius: 12px;
-}
-.modes button {
-  appearance: none;
-  min-height: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  transition: background-color 200ms ease, color 200ms ease;
-}
-.modes button[aria-checked="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(26, 35, 50, 0.08);
-}
-.keep, .meta, .hint, .status { color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 4px; overflow-wrap: anywhere; }
-.hint { margin-top: 2px; }
-.field { margin-top: 4px; }
-.field-top .aside { margin: 0; color: var(--muted); font-size: 12px; }
-.field-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-output { font-variant-numeric: tabular-nums; font-size: 14px; }
-.text-input, .quiet, .primary, .pick { appearance: none; border-radius: var(--radius); }
-.text-input {
-  width: 100%;
-  margin-top: 6px;
-  min-height: 36px;
-  padding: 4px 10px;
-  background: #fff;
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
-}
-input[type="range"] {
-  appearance: none;
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--action) var(--fill, 0%), var(--track) var(--fill, 0%));
-}
-input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--action);
-  box-shadow: 0 1px 2px rgba(26, 35, 50, 0.28);
-}
-input[type="range"]::-moz-range-track {
-  height: 4px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--track);
-}
-input[type="range"]::-moz-range-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--action);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--action);
-}
-.scale {
-  display: none;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  margin-top: -6px;
-}
-input[type="color"] {
-  display: block;
-  width: 36px;
-  height: 36px;
-  margin-top: 0;
-  padding: 4px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: #fff;
-  cursor: pointer;
-}
-.pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: end; }
-.pair .field { margin-top: 0; }
-.actions {
-  flex: none;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 8px;
-  padding: 8px 16px 12px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-.status { min-height: 0; margin-top: 0; grid-column: 1 / -1; }
-.status:empty { display: none; }
-.status.is-error { color: var(--danger); }
-.primary, .quiet, .pick {
-  border: 0;
-  min-height: 40px;
-  padding: 0 12px;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
-}
-.primary, .pick { background: var(--action); color: #fff; font-weight: 600; }
-.primary:hover:not(:disabled), .pick:hover { background: var(--action-hover); }
-.primary:disabled { background: var(--room); color: #6b7785; }
-.quiet { background: #fff; color: var(--ink); border: 1px solid var(--line-strong); }
-.quiet:hover { background: var(--room); }
-.primary:focus-visible, .pick:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
-.file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-@media (max-width: 859px) {
-  .app { display: flex; flex-direction: column; height: auto; min-height: 100svh; }
-  header { order: 1; flex-direction: column; align-items: flex-start; gap: 2px; }
-  .rail { order: 2; display: block; border-left: 0; border-top: 1px solid var(--line); }
-  .rail-body { overflow: visible; }
-  .stage { order: 3; min-height: 70vh; }
-}
-  </style>
+  <title>Add a watermark to a photo, in your browser</title>
+  <meta name="description" content="Add text to a photo in your browser. The photo and the words you type stay on this device. They are not uploaded or stored.">
+  <link rel="canonical" href="https://watermark.example/">
+    <link rel="alternate" hreflang="en" href="https://watermark.example/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="fr" href="https://watermark.example/fr/">
+    <link rel="alternate" hreflang="ja" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="ko" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="es" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="x-default" href="https://watermark.example/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Add a watermark to a photo, in your browser">
+  <meta property="og:description" content="Add text to a photo in your browser. The photo and the words you type stay on this device. They are not uploaded or stored.">
+  <meta property="og:url" content="https://watermark.example/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Add a watermark to a photo, in your browser">
+  <meta name="twitter:description" content="Add text to a photo in your browser. The photo and the words you type stay on this device. They are not uploaded or stored.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Watermark","description":"Add text to a photo in your browser. The photo and the words you type stay on this device. They are not uploaded or stored.","url":"https://watermark.example/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>水印</h1>
-      <p>图片只在这台电脑上处理</p>
+      <div class="brand">
+        <h1>Watermark</h1>
+        <p>Your photo stays on this device</p>
+      </div>
+      <nav class="langs" aria-label="Languages"><a href="./" data-lang-link="en" aria-current="page">English</a><a href="zh/" data-lang-link="zh">中文</a><a href="fr/" data-lang-link="fr">Français</a><a href="ja/" data-lang-link="ja">日本語</a><a href="ko/" data-lang-link="ko">한국어</a><a href="es/" data-lang-link="es">Español</a></nav>
+      <div class="lang-offer" id="langOffer" hidden>
+        <a id="langOfferLink" href=""></a>
+        <button type="button" id="langOfferClose" aria-label="Close">×</button>
+      </div>
     </header>
     <div class="stage" id="stage">
       <div class="plate is-empty" id="plate">
         <canvas id="view" hidden draggable="false"></canvas>
         <div class="empty" id="empty">
-          <p>把图片放到台面上</p>
-          <span>也可以把文件拖到这个框里</span>
-          <button type="button" class="pick" id="pickEmpty">选择图片</button>
+          <p>Put a photo on the table</p>
+          <span>Or drop a file in this frame</span>
+          <button type="button" class="pick" id="pickEmpty">Choose a photo</button>
         </div>
       </div>
     </div>
     <aside class="rail">
       <div class="rail-body">
         <section class="file-line">
-          <button type="button" class="quiet" id="pickRail">选择图片</button>
-          <p class="meta" id="fileMeta">未放入图片</p>
+          <button type="button" class="quiet" id="pickRail">Choose a photo</button>
+          <p class="meta" id="fileMeta">No photo yet</p>
         </section>
         <section>
-          <h2>放置</h2>
-          <div class="modes" role="radiogroup" aria-label="放置">
-            <button type="button" role="radio" data-mode="single" aria-checked="true">单枚</button>
-            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">平铺</button>
+          <h2>Placement</h2>
+          <div class="modes" role="radiogroup" aria-label="Placement">
+            <button type="button" role="radio" data-mode="single" aria-checked="true">One stamp</button>
+            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">Tile</button>
           </div>
           <p class="keep" id="keep"></p>
         </section>
         <section>
-          <h2>文字</h2>
+          <h2>Text</h2>
           <div class="field">
-            <label for="text">内容</label>
-            <input class="text-input" id="text" type="text" value="水印" autocomplete="off" spellcheck="false">
+            <label for="text">Words</label>
+            <input class="text-input" id="text" type="text" value="Watermark" autocomplete="off" spellcheck="false">
           </div>
           <div class="pair">
             <div class="field">
-              <label for="color">颜色</label>
+              <label for="color">Color</label>
               <input id="color" type="color" value="#ffffff">
             </div>
             <div class="field">
               <div class="field-top">
-                <label for="opacity">不透明度</label>
+                <label for="opacity">Opacity</label>
                 <output id="opacityValue" for="opacity">40%</output>
               </div>
               <input id="opacity" type="range" min="0" max="100" step="1" value="40">
-              <div class="scale"><span>0%</span><span>100%</span></div>
             </div>
           </div>
         </section>
         <section>
-          <h2 id="modeHeading">单枚</h2>
+          <h2 id="modeHeading">One stamp</h2>
           <div class="field">
             <div class="field-top">
-              <label for="font">字号</label>
+              <label for="font">Size</label>
               <output id="fontValue" for="font">4.0%</output>
             </div>
             <input id="font" type="range" min="1" max="20" step="0.1" value="4">
-            <div class="scale"><span>1%</span><span>20%</span></div>
           </div>
           <div class="field">
             <div class="field-top">
-              <label for="angle">角度</label>
-              <span class="aside">正值顺时针</span>
+              <label for="angle">Angle</label>
+              <span class="aside">Clockwise is positive</span>
               <output id="angleValue" for="angle">0°</output>
             </div>
             <input id="angle" type="range" min="-180" max="180" step="1" value="0">
-            <div class="scale"><span>−180°</span><span>180°</span></div>
           </div>
           <div class="field" id="wordField" hidden>
             <div class="field-top">
-              <label for="wordGap">字间距</label>
+              <label for="wordGap">Word gap</label>
               <output id="wordValue" for="wordGap">8.0%</output>
             </div>
             <input id="wordGap" type="range" min="0" max="40" step="0.5" value="8">
-            <div class="scale"><span>0%</span><span>40%</span></div>
           </div>
           <div class="field" id="lineField" hidden>
             <div class="field-top">
-              <label for="lineGap">行间距</label>
+              <label for="lineGap">Line gap</label>
               <output id="lineValue" for="lineGap">18.0%</output>
             </div>
             <input id="lineGap" type="range" min="0" max="40" step="0.5" value="18">
-            <div class="scale"><span>0%</span><span>40%</span></div>
           </div>
           <p class="hint" id="positionHint"></p>
         </section>
       </div>
       <div class="actions">
         <p class="status" id="status" role="status"></p>
-        <button type="button" class="primary" id="download" disabled>下载</button>
-        <button type="button" class="quiet" id="reset">恢复默认</button>
+        <button type="button" class="primary" id="download" disabled>Download</button>
+        <button type="button" class="quiet" id="reset">Reset</button>
       </div>
     </aside>
   </div>
+  <footer class="explain">
+    <h2>How it works</h2>
+    <p>The photo and the words you type stay on this device. They are not uploaded or stored.</p>
+    <ol>
+      <li>Choose one photo.</li>
+      <li>Place one line of text, or tile it across the picture.</li>
+      <li>Download a new file. The original stays where it is.</li>
+    </ol>
+  </footer>
   <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif">
-  <script>
-    // 试看范围：字号 1–20% 短边，间距 0–40% 短边，角度 ±180°，不透明度 0–100%。
-    // 预览画布等于屏幕上的显示像素；下载用解码后的原图像素。两处都走 paint。
-    const FONT = '"Segoe UI", "Microsoft YaHei", sans-serif';
-    const TYPES = {
-      'image/jpeg': { mime: 'image/jpeg', quality: 0.92, ext: 'jpg', label: 'JPEG，质量 0.92' },
-      'image/png': { mime: 'image/png', ext: 'png', label: 'PNG' },
-      'image/webp': { mime: 'image/webp', quality: 0.92, ext: 'webp', label: 'WebP，质量 0.92' },
-      'image/gif': { mime: 'image/png', ext: 'png', label: 'PNG，只用第一帧' }
-    };
-    const EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
-
-    const $ = (id) => document.getElementById(id);
-    const els = {
-      stage: $('stage'),
-      plate: $('plate'),
-      view: $('view'),
-      empty: $('empty'),
-      file: $('file'),
-      pickEmpty: $('pickEmpty'),
-      pickRail: $('pickRail'),
-      fileMeta: $('fileMeta'),
-      keep: $('keep'),
-      text: $('text'),
-      color: $('color'),
-      opacity: $('opacity'),
-      opacityValue: $('opacityValue'),
-      font: $('font'),
-      fontValue: $('fontValue'),
-      angle: $('angle'),
-      angleValue: $('angleValue'),
-      wordField: $('wordField'),
-      wordGap: $('wordGap'),
-      wordValue: $('wordValue'),
-      lineField: $('lineField'),
-      lineGap: $('lineGap'),
-      lineValue: $('lineValue'),
-      positionHint: $('positionHint'),
-      modeHeading: $('modeHeading'),
-      status: $('status'),
-      download: $('download'),
-      reset: $('reset')
-    };
-    const modeButtons = [...document.querySelectorAll('[data-mode]')];
-
-    function createState() {
-      return {
-        text: '水印',
-        color: '#ffffff',
-        opacity: 0.4,
-        mode: 'single',
-        single: { x: 0.82, y: 0.86, angle: 0, fontPct: 0.04 },
-        tile: { angle: -30, wordGap: 0.08, lineGap: 0.18, fontPct: 0.025 }
-      };
-    }
-
-    let state = createState();
-    let image = null;
-    let drag = null;
-    let hit = null;
-    let paintQueued = false;
-    let exporting = false;
-    let loadToken = 0;
-
-    function shortSide(w, h) { return Math.min(w, h); }
-    function fontPx(w, h, pct) { return Math.max(1, shortSide(w, h) * pct); }
-
-    function applyFont(ctx, px) {
-      ctx.font = `500 ${px}px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-    }
-
-    function measureInk(ctx, text, px) {
-      applyFont(ctx, px);
-      const m = ctx.measureText(text);
-      let asc = m.actualBoundingBoxAscent;
-      let desc = m.actualBoundingBoxDescent;
-      if (!(asc > 0) || !(desc > 0)) {
-        asc = px * 0.82;
-        desc = px * 0.18;
-      }
-      return { tw: Math.max(1, m.width), th: Math.max(1, asc + desc) };
-    }
-
-    function rotatedHalfExtents(tw, th, angleDeg) {
-      const rad = angleDeg * Math.PI / 180;
-      const c = Math.abs(Math.cos(rad));
-      const s = Math.abs(Math.sin(rad));
-      return {
-        extX: (tw / 2) * c + (th / 2) * s,
-        extY: (tw / 2) * s + (th / 2) * c
-      };
-    }
-
-    function placeSingle(w, h, s, ink) {
-      const { extX, extY } = rotatedHalfExtents(ink.tw, ink.th, s.single.angle);
-      let cx = s.single.x * w;
-      let cy = s.single.y * h;
-      const fitsX = extX * 2 < w;
-      const fitsY = extY * 2 < h;
-      cx = fitsX ? Math.min(Math.max(cx, extX), w - extX) : w / 2;
-      cy = fitsY ? Math.min(Math.max(cy, extY), h - extY) : h / 2;
-      return { cx, cy, fitsX, fitsY };
-    }
-
-    function activePlacement() {
-      return state.mode === 'single' ? state.single : state.tile;
-    }
-
-    function paint(ctx, w, h, source, s) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalAlpha = 1;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(source, 0, 0, w, h);
-      if (!s.text) return null;
-      if (s.mode === 'single') return paintSingle(ctx, w, h, s);
-      paintTile(ctx, w, h, s);
-      return null;
-    }
-
-    function paintSingle(ctx, w, h, s) {
-      const px = fontPx(w, h, s.single.fontPct);
-      const ink = measureInk(ctx, s.text, px);
-      const place = placeSingle(w, h, s, ink);
-      ctx.save();
-      ctx.translate(place.cx, place.cy);
-      ctx.rotate(s.single.angle * Math.PI / 180);
-      ctx.globalAlpha = s.opacity;
-      ctx.fillStyle = s.color;
-      applyFont(ctx, px);
-      ctx.fillText(s.text, 0, 0);
-      ctx.restore();
-      return { cx: place.cx, cy: place.cy, tw: ink.tw, th: ink.th, angle: s.single.angle };
-    }
-
-    function paintTile(ctx, w, h, s) {
-      const px = fontPx(w, h, s.tile.fontPct);
-      const ink = measureInk(ctx, s.text, px);
-      const wordGap = shortSide(w, h) * s.tile.wordGap;
-      const lineGap = shortSide(w, h) * s.tile.lineGap;
-      const advanceX = ink.tw + wordGap;
-      const advanceY = ink.th + lineGap;
-      if (!(advanceX > 0.5) || !(advanceY > 0.5)) return;
-
-      const sprite = document.createElement('canvas');
-      const pad = 2;
-      sprite.width = Math.ceil(ink.tw + pad * 2);
-      sprite.height = Math.ceil(ink.th + pad * 2);
-      const sctx = sprite.getContext('2d');
-      sctx.fillStyle = s.color;
-      applyFont(sctx, px);
-      sctx.fillText(s.text, sprite.width / 2, sprite.height / 2);
-
-      const radius = Math.hypot(w, h) / 2;
-      const cols = Math.ceil(radius / advanceX) + 1;
-      const rows = Math.ceil(radius / advanceY) + 1;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, w, h);
-      ctx.clip();
-      ctx.translate(w / 2, h / 2);
-      ctx.rotate(s.tile.angle * Math.PI / 180);
-      ctx.globalAlpha = s.opacity;
-      for (let row = -rows; row <= rows; row += 1) {
-        for (let col = -cols; col <= cols; col += 1) {
-          ctx.drawImage(
-            sprite,
-            col * advanceX - sprite.width / 2,
-            row * advanceY - sprite.height / 2
-          );
-        }
-      }
-      ctx.restore();
-    }
-
-    function applyClamp() {
-      if (!image || !state.text) return;
-      const ctx = els.view.getContext('2d');
-      const px = fontPx(image.width, image.height, state.single.fontPct);
-      const ink = measureInk(ctx, state.text, px);
-      const place = placeSingle(image.width, image.height, state, ink);
-      if (Math.abs(place.cx - state.single.x * image.width) > 0.5) state.single.x = place.cx / image.width;
-      if (Math.abs(place.cy - state.single.y * image.height) > 0.5) state.single.y = place.cy / image.height;
-    }
-
-    function singleOverflows() {
-      if (!image || !state.text) return false;
-      const ctx = els.view.getContext('2d');
-      const px = fontPx(image.width, image.height, state.single.fontPct);
-      const ink = measureInk(ctx, state.text, px);
-      return !placeSingle(image.width, image.height, state, ink).fitsX
-        || !placeSingle(image.width, image.height, state, ink).fitsY;
-    }
-
-    function previewBox() {
-      const pad = 56;
-      const paneW = Math.max(0, els.stage.clientWidth - pad);
-      const paneH = Math.max(0, els.stage.clientHeight - pad);
-      if (!image || paneW < 40 || paneH < 40) return null;
-      const scale = Math.min(1, paneW / image.width, paneH / image.height);
-      const cssW = Math.max(1, Math.round(image.width * scale));
-      const cssH = Math.max(1, Math.round(image.height * scale));
-      const dpr = window.devicePixelRatio || 1;
-      return {
-        cssW,
-        cssH,
-        bufW: Math.max(1, Math.round(cssW * dpr)),
-        bufH: Math.max(1, Math.round(cssH * dpr))
-      };
-    }
-
-    function drawPreview() {
-      const box = previewBox();
-      const has = !!image && !!box;
-      els.view.hidden = !has;
-      els.empty.hidden = !!image;
-      els.plate.classList.toggle('is-empty', !image);
-      if (!has) {
-        hit = null;
-        return;
-      }
-      els.view.style.width = `${box.cssW}px`;
-      els.view.style.height = `${box.cssH}px`;
-      if (els.view.width !== box.bufW) els.view.width = box.bufW;
-      if (els.view.height !== box.bufH) els.view.height = box.bufH;
-      hit = paint(els.view.getContext('2d'), box.bufW, box.bufH, image.el, state);
-      els.view.setAttribute('aria-label', state.mode === 'single' ? '预览，单枚水印' : '预览，平铺水印');
-    }
-
-    function pctLabel(fraction, digits) {
-      return `${(fraction * 100).toFixed(digits)}%`;
-    }
-
-    function pxLabel(fraction) {
-      if (!image) return '';
-      return ` · 约 ${Math.round(shortSide(image.width, image.height) * fraction)}px`;
-    }
-
-    function paintRange(el) {
-      const min = Number(el.min);
-      const max = Number(el.max);
-      const val = Number(el.value);
-      const pct = max === min ? 0 : ((val - min) / (max - min)) * 100;
-      el.style.setProperty("--fill", pct + "%");
-    }
-
-    function setRange(el, value) {
-      if (document.activeElement !== el) {
-        const next = String(value);
-        if (el.value !== next) el.value = next;
-      }
-      paintRange(el);
-    }
-
-    function syncControls() {
-      const single = state.mode === 'single';
-      const placement = activePlacement();
-      if (els.text.value !== state.text) els.text.value = state.text;
-      if (els.color.value.toLowerCase() !== state.color.toLowerCase()) els.color.value = state.color;
-      setRange(els.opacity, Math.round(state.opacity * 100));
-      els.opacityValue.textContent = `${Math.round(state.opacity * 100)}%`;
-      setRange(els.font, (placement.fontPct * 100).toFixed(1));
-      els.fontValue.textContent = `${pctLabel(placement.fontPct, 1)}${pxLabel(placement.fontPct)}`;
-      setRange(els.angle, Math.round(placement.angle));
-      els.angleValue.textContent = `${Math.round(placement.angle)}°`;
-      setRange(els.wordGap, (state.tile.wordGap * 100).toFixed(1));
-      els.wordValue.textContent = `${pctLabel(state.tile.wordGap, 1)}${pxLabel(state.tile.wordGap)}`;
-      setRange(els.lineGap, (state.tile.lineGap * 100).toFixed(1));
-      els.lineValue.textContent = `${pctLabel(state.tile.lineGap, 1)}${pxLabel(state.tile.lineGap)}`;
-      els.wordField.hidden = single;
-      els.lineField.hidden = single;
-      els.modeHeading.textContent = single ? '单枚' : '平铺';
-      for (const btn of modeButtons) {
-        const on = btn.dataset.mode === state.mode;
-        btn.setAttribute('aria-checked', on ? 'true' : 'false');
-        btn.tabIndex = on ? 0 : -1;
-      }
-      if (single) {
-        const overflow = singleOverflows();
-        const pos = `位置 ${Math.round(state.single.x * 100)}% , ${Math.round(state.single.y * 100)}%。在台面上拖动文字。`;
-        els.positionHint.textContent = overflow ? `${pos}文字超出画面，已尽量置中，边缘被裁切。` : pos;
-        const t = state.tile;
-        els.keep.textContent = `平铺仍保留  字号 ${pctLabel(t.fontPct, 1)} · 角度 ${Math.round(t.angle)}° · 字距 ${pctLabel(t.wordGap, 1)} · 行距 ${pctLabel(t.lineGap, 1)}`;
-      } else {
-        els.positionHint.textContent = '图案相对图片居中。平铺不能拖。';
-        const s = state.single;
-        els.keep.textContent = `单枚仍保留  字号 ${pctLabel(s.fontPct, 1)} · 角度 ${Math.round(s.angle)}° · 位置 ${Math.round(s.x * 100)}% , ${Math.round(s.y * 100)}%`;
-      }
-      els.pickRail.textContent = image ? '更换图片' : '选择图片';
-      els.download.disabled = !image || exporting;
-      if (!image) {
-        els.fileMeta.textContent = '未放入图片';
-      } else {
-        const plan = TYPES[image.type];
-        els.fileMeta.textContent = `${image.width} × ${image.height} 像素 · 下载 ${plan.label}`;
-      }
-    }
-
-    function setStatus(message, isError) {
-      els.status.textContent = message || '';
-      els.status.classList.toggle('is-error', !!isError);
-    }
-
-    function render() {
-      applyClamp();
-      syncControls();
-      drawPreview();
-    }
-
-    function schedule() {
-      if (paintQueued) return;
-      paintQueued = true;
-      requestAnimationFrame(() => {
-        paintQueued = false;
-        render();
-      });
-    }
-
-    function normalizeType(file) {
-      let type = (file.type || '').toLowerCase();
-      if (type === 'image/jpg' || type === 'image/pjpeg') type = 'image/jpeg';
-      if (TYPES[type]) return type;
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      return EXT[ext] || null;
-    }
-
-    function loadFile(file, ignoredExtras) {
-      const type = normalizeType(file);
-      if (!type) {
-        setStatus('只接受 JPEG、PNG、WebP、GIF。这个文件请换成 JPEG 或 PNG。', true);
-        return;
-      }
-      const token = ++loadToken;
-      const url = URL.createObjectURL(file);
-      const el = new Image();
-      el.onload = () => {
-        if (token !== loadToken) {
-          URL.revokeObjectURL(url);
-          return;
-        }
-        if (!el.naturalWidth || !el.naturalHeight) {
-          URL.revokeObjectURL(url);
-          setStatus('这张图浏览器打不开。请换成 JPEG 或 PNG。', true);
-          return;
-        }
-        if (image?.url) URL.revokeObjectURL(image.url);
-        image = { el, width: el.naturalWidth, height: el.naturalHeight, type, name: file.name, url };
-        setStatus(ignoredExtras ? '一次放进多张，只用了第一张。' : '');
-        render();
-      };
-      el.onerror = () => {
-        URL.revokeObjectURL(url);
-        if (token !== loadToken) return;
-        setStatus('这张图浏览器打不开。请换成 JPEG 或 PNG。', true);
-      };
-      el.src = url;
-    }
-
-    function takeFiles(list, ignoredFlag) {
-      const files = [...list];
-      if (!files.length) return;
-      loadFile(files[0], ignoredFlag || files.length > 1);
-    }
-
-    function stemOf(name) {
-      const base = (name || 'image').split(/[/\\]/).pop();
-      const dot = base.lastIndexOf('.');
-      const stem = (dot > 0 ? base.slice(0, dot) : base).replace(/[\u0000-\u001f"]/g, '');
-      return stem || 'image';
-    }
-
-    function releaseCanvas(canvas) {
-      canvas.width = 0;
-      canvas.height = 0;
-    }
-
-    async function exportImage() {
-      if (!image || exporting) return;
-      exporting = true;
-      els.download.textContent = '正在导出';
-      render();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      const plan = TYPES[image.type];
-      const canvas = document.createElement('canvas');
-      try {
-        canvas.width = image.width;
-        canvas.height = image.height;
-      } catch (error) {
-        releaseCanvas(canvas);
-        exporting = false;
-        els.download.textContent = '下载';
-        setStatus('这张图有一边超过浏览器画布上限，没有缩小，也没有导出。', true);
-        render();
-        return;
-      }
-      if (canvas.width !== image.width || canvas.height !== image.height) {
-        releaseCanvas(canvas);
-        exporting = false;
-        els.download.textContent = '下载';
-        setStatus('这张图有一边超过浏览器画布上限，没有缩小，也没有导出。', true);
-        render();
-        return;
-      }
-      try {
-        paint(canvas.getContext('2d'), image.width, image.height, image.el, state);
-      } catch (error) {
-        releaseCanvas(canvas);
-        exporting = false;
-        els.download.textContent = '下载';
-        setStatus('这张图有一边超过浏览器画布上限，没有缩小，也没有导出。', true);
-        render();
-        return;
-      }
-      const blob = await new Promise((resolve) => {
-        if (plan.quality == null) canvas.toBlob(resolve, plan.mime);
-        else canvas.toBlob(resolve, plan.mime, plan.quality);
-      });
-      releaseCanvas(canvas);
-      exporting = false;
-      els.download.textContent = '下载';
-      if (!blob) {
-        setStatus('这台浏览器没有把文件导出成功。', true);
-        render();
-        return;
-      }
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = `${stemOf(image.name)}-watermark.${plan.ext}`;
-      link.rel = 'noopener';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(href), 4000);
-      setStatus(`已开始下载 ${link.download}`);
-      render();
-    }
-
-    function pointerRatio(event) {
-      const rect = els.view.getBoundingClientRect();
-      if (!rect.width || !rect.height) return null;
-      return {
-        x: (event.clientX - rect.left) / rect.width,
-        y: (event.clientY - rect.top) / rect.height
-      };
-    }
-
-    function pointerOnText(event) {
-      if (!hit || state.mode !== 'single' || els.view.hidden) return false;
-      const rect = els.view.getBoundingClientRect();
-      if (!rect.width || !rect.height) return false;
-      const x = (event.clientX - rect.left) / rect.width * els.view.width;
-      const y = (event.clientY - rect.top) / rect.height * els.view.height;
-      const dx = x - hit.cx;
-      const dy = y - hit.cy;
-      const rad = -hit.angle * Math.PI / 180;
-      const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
-      const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-      const pad = 14 * (els.view.width / rect.width);
-      return Math.abs(lx) <= hit.tw / 2 + pad && Math.abs(ly) <= hit.th / 2 + pad;
-    }
-
-    els.pickEmpty.addEventListener('click', () => els.file.click());
-    els.pickRail.addEventListener('click', () => els.file.click());
-    els.file.addEventListener('change', () => {
-      const files = [...els.file.files];
-      els.file.value = '';
-      takeFiles(files);
-    });
-
-    els.text.addEventListener('input', () => {
-      state.text = els.text.value.replace(/\r?\n/g, '');
-      schedule();
-    });
-    els.color.addEventListener('input', () => {
-      state.color = els.color.value;
-      schedule();
-    });
-    els.opacity.addEventListener('input', () => {
-      state.opacity = Number(els.opacity.value) / 100;
-      schedule();
-    });
-    els.font.addEventListener('input', () => {
-      activePlacement().fontPct = Number(els.font.value) / 100;
-      schedule();
-    });
-    els.angle.addEventListener('input', () => {
-      activePlacement().angle = Number(els.angle.value);
-      schedule();
-    });
-    els.wordGap.addEventListener('input', () => {
-      state.tile.wordGap = Number(els.wordGap.value) / 100;
-      schedule();
-    });
-    els.lineGap.addEventListener('input', () => {
-      state.tile.lineGap = Number(els.lineGap.value) / 100;
-      schedule();
-    });
-
-    for (const btn of modeButtons) {
-      btn.addEventListener('click', () => {
-        state.mode = btn.dataset.mode;
-        drag = null;
-        render();
-      });
-    }
-    document.querySelector('[role="radiogroup"]').addEventListener('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault();
-      state.mode = state.mode === 'single' ? 'tile' : 'single';
-      drag = null;
-      render();
-      document.querySelector(`[data-mode="${state.mode}"]`).focus();
-    });
-
-    els.reset.addEventListener('click', () => {
-      const next = createState();
-      state = next;
-      drag = null;
-      setStatus('');
-      render();
-    });
-    els.download.addEventListener('click', () => { exportImage(); });
-
-    els.view.addEventListener('pointerdown', (event) => {
-      if (state.mode !== 'single' || !pointerOnText(event)) return;
-      const ratio = pointerRatio(event);
-      if (!ratio) return;
-      drag = { dx: state.single.x - ratio.x, dy: state.single.y - ratio.y };
-      els.view.setPointerCapture(event.pointerId);
-      els.view.style.cursor = 'grabbing';
-      event.preventDefault();
-    });
-    els.view.addEventListener('pointermove', (event) => {
-      if (!drag) {
-        els.view.style.cursor = pointerOnText(event) ? 'grab' : 'default';
-        return;
-      }
-      const ratio = pointerRatio(event);
-      if (!ratio) return;
-      state.single.x = ratio.x + drag.dx;
-      state.single.y = ratio.y + drag.dy;
-      schedule();
-    });
-    function endDrag() {
-      drag = null;
-      els.view.style.cursor = 'default';
-    }
-    els.view.addEventListener('pointerup', endDrag);
-    els.view.addEventListener('pointercancel', endDrag);
-
-    els.plate.addEventListener('dragenter', (event) => {
-      event.preventDefault();
-      els.plate.classList.add('hot');
-    });
-    els.plate.addEventListener('dragover', (event) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'copy';
-      els.plate.classList.add('hot');
-    });
-    els.plate.addEventListener('dragleave', (event) => {
-      if (!els.plate.contains(event.relatedTarget)) els.plate.classList.remove('hot');
-    });
-    els.plate.addEventListener('drop', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      els.plate.classList.remove('hot');
-      takeFiles(event.dataTransfer.files);
-    });
-    window.addEventListener('dragover', (event) => event.preventDefault());
-    window.addEventListener('drop', (event) => {
-      event.preventDefault();
-      if (els.plate.contains(event.target)) return;
-      if (event.dataTransfer?.files?.length) setStatus('拖到台面上才能换图。');
-    });
-
-    window.addEventListener('resize', schedule);
-    new ResizeObserver(schedule).observe(els.stage);
-    function watchDpr() {
-      const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
-      mq.addEventListener('change', () => {
-        watchDpr();
-        schedule();
-      }, { once: true });
-    }
-    watchDpr();
-    render();
-  </script>
+  <script>window.WM_PAGE="en";window.WM_STRINGS={"htmlLang":"en","ogLocale":"en_US","hreflang":"en","short":"English","title":"Add a watermark to a photo, in your browser","description":"Add text to a photo in your browser. The photo and the words you type stay on this device. They are not uploaded or stored.","h1":"Watermark","tagline":"Your photo stays on this device","emptyTitle":"Put a photo on the table","emptyHint":"Or drop a file in this frame","choose":"Choose a photo","change":"Change photo","noImage":"No photo yet","place":"Placement","single":"One stamp","tile":"Tile","text":"Text","content":"Words","defaultText":"Watermark","color":"Color","opacity":"Opacity","size":"Size","angle":"Angle","clockwise":"Clockwise is positive","wordGap":"Word gap","lineGap":"Line gap","download":"Download","reset":"Reset","exporting":"Exporting","position":"Position {x}%, {y}%. Drag the words on the photo.","positionClip":"Position {x}%, {y}%. Drag the words on the photo. They are wider than the picture, so they are centered and clipped.","tileHint":"The pattern is centered. Tiling cannot be dragged.","keepTile":"Tile kept — size {size} · angle {angle}° · word gap {word} · line gap {line}","keepSingle":"Stamp kept — size {size} · angle {angle}° · position {x}%, {y}%","aboutPx":" · about {n}px","fileMeta":"{w} × {h} px · download {plan}","jpegLabel":"JPEG, quality 0.92","webpLabel":"WebP, quality 0.92","gifLabel":"PNG, first frame only","badType":"Only JPEG, PNG, WebP, and GIF are accepted. Please use a JPEG or PNG.","cantOpen":"This browser cannot open that picture. Please use a JPEG or PNG.","onlyFirst":"Several files were dropped. Only the first one was used.","tooBig":"One side exceeds the browser canvas limit. The picture was not scaled down, and nothing was exported.","exportFail":"This browser did not export the file.","started":"Download started: {name}","dropOnTable":"Drop the photo on the table to change it.","previewSingle":"Preview, one stamp","previewTile":"Preview, tiled watermark","seoH2":"How it works","privacy":"The photo and the words you type stay on this device. They are not uploaded or stored.","step1":"Choose one photo.","step2":"Place one line of text, or tile it across the picture.","step3":"Download a new file. The original stays where it is.","switchLabel":"Continue in English","langLabel":"Languages","close":"Close"};window.WM_LANGS=[{"code":"en","href":"./","offer":"Continue in English"},{"code":"zh","href":"zh/","offer":"用简体中文打开"},{"code":"fr","href":"fr/","offer":"Continuer en français"},{"code":"ja","href":"ja/","offer":"日本語で開く"},{"code":"ko","href":"ko/","offer":"한국어로 보기"},{"code":"es","href":"es/","offer":"Continuar en español"}];</script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

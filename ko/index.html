@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>브라우저에서 사진에 워터마크 넣기</title>
+  <meta name="description" content="브라우저에서 사진에 글을 넣습니다. 사진과 입력한 글은 이 기기에만 남고, 업로드되거나 저장되지 않습니다.">
+  <link rel="canonical" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="en" href="https://watermark.example/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="fr" href="https://watermark.example/fr/">
+    <link rel="alternate" hreflang="ja" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="ko" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="es" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="x-default" href="https://watermark.example/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="브라우저에서 사진에 워터마크 넣기">
+  <meta property="og:description" content="브라우저에서 사진에 글을 넣습니다. 사진과 입력한 글은 이 기기에만 남고, 업로드되거나 저장되지 않습니다.">
+  <meta property="og:url" content="https://watermark.example/ko/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="브라우저에서 사진에 워터마크 넣기">
+  <meta name="twitter:description" content="브라우저에서 사진에 글을 넣습니다. 사진과 입력한 글은 이 기기에만 남고, 업로드되거나 저장되지 않습니다.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"워터마크","description":"브라우저에서 사진에 글을 넣습니다. 사진과 입력한 글은 이 기기에만 남고, 업로드되거나 저장되지 않습니다.","url":"https://watermark.example/ko/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>워터마크</h1>
+        <p>사진은 이 기기를 떠나지 않습니다</p>
+      </div>
+      <nav class="langs" aria-label="언어"><a href="../" data-lang-link="en">English</a><a href="../zh/" data-lang-link="zh">中文</a><a href="../fr/" data-lang-link="fr">Français</a><a href="../ja/" data-lang-link="ja">日本語</a><a href="./" data-lang-link="ko" aria-current="page">한국어</a><a href="../es/" data-lang-link="es">Español</a></nav>
+      <div class="lang-offer" id="langOffer" hidden>
+        <a id="langOfferLink" href=""></a>
+        <button type="button" id="langOfferClose" aria-label="닫기">×</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="plate is-empty" id="plate">
+        <canvas id="view" hidden draggable="false"></canvas>
+        <div class="empty" id="empty">
+          <p>사진을 판 위에 올리기</p>
+          <span>파일을 이 칸으로 끌어다 놓아도 됩니다</span>
+          <button type="button" class="pick" id="pickEmpty">사진 선택</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rail">
+      <div class="rail-body">
+        <section class="file-line">
+          <button type="button" class="quiet" id="pickRail">사진 선택</button>
+          <p class="meta" id="fileMeta">사진 없음</p>
+        </section>
+        <section>
+          <h2>배치</h2>
+          <div class="modes" role="radiogroup" aria-label="배치">
+            <button type="button" role="radio" data-mode="single" aria-checked="true">하나</button>
+            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">반복</button>
+          </div>
+          <p class="keep" id="keep"></p>
+        </section>
+        <section>
+          <h2>글자</h2>
+          <div class="field">
+            <label for="text">내용</label>
+            <input class="text-input" id="text" type="text" value="워터마크" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="color">색</label>
+              <input id="color" type="color" value="#ffffff">
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="opacity">불투명도</label>
+                <output id="opacityValue" for="opacity">40%</output>
+              </div>
+              <input id="opacity" type="range" min="0" max="100" step="1" value="40">
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 id="modeHeading">하나</h2>
+          <div class="field">
+            <div class="field-top">
+              <label for="font">크기</label>
+              <output id="fontValue" for="font">4.0%</output>
+            </div>
+            <input id="font" type="range" min="1" max="20" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <label for="angle">각도</label>
+              <span class="aside">양수는 시계 방향</span>
+              <output id="angleValue" for="angle">0°</output>
+            </div>
+            <input id="angle" type="range" min="-180" max="180" step="1" value="0">
+          </div>
+          <div class="field" id="wordField" hidden>
+            <div class="field-top">
+              <label for="wordGap">글자 간격</label>
+              <output id="wordValue" for="wordGap">8.0%</output>
+            </div>
+            <input id="wordGap" type="range" min="0" max="40" step="0.5" value="8">
+          </div>
+          <div class="field" id="lineField" hidden>
+            <div class="field-top">
+              <label for="lineGap">줄 간격</label>
+              <output id="lineValue" for="lineGap">18.0%</output>
+            </div>
+            <input id="lineGap" type="range" min="0" max="40" step="0.5" value="18">
+          </div>
+          <p class="hint" id="positionHint"></p>
+        </section>
+      </div>
+      <div class="actions">
+        <p class="status" id="status" role="status"></p>
+        <button type="button" class="primary" id="download" disabled>다운로드</button>
+        <button type="button" class="quiet" id="reset">기본값으로</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="explain">
+    <h2>사용 방법</h2>
+    <p>사진과 입력한 글은 이 기기에만 남습니다. 업로드되거나 저장되지 않습니다.</p>
+    <ol>
+      <li>사진 한 장을 고릅니다.</li>
+      <li>글을 하나 두거나, 사진 전체에 반복합니다.</li>
+      <li>새 파일을 다운로드합니다. 원본은 그대로입니다.</li>
+    </ol>
+  </footer>
+  <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif">
+  <script>window.WM_PAGE="ko";window.WM_STRINGS={"htmlLang":"ko","ogLocale":"ko_KR","hreflang":"ko","short":"한국어","title":"브라우저에서 사진에 워터마크 넣기","description":"브라우저에서 사진에 글을 넣습니다. 사진과 입력한 글은 이 기기에만 남고, 업로드되거나 저장되지 않습니다.","h1":"워터마크","tagline":"사진은 이 기기를 떠나지 않습니다","emptyTitle":"사진을 판 위에 올리기","emptyHint":"파일을 이 칸으로 끌어다 놓아도 됩니다","choose":"사진 선택","change":"사진 바꾸기","noImage":"사진 없음","place":"배치","single":"하나","tile":"반복","text":"글자","content":"내용","defaultText":"워터마크","color":"색","opacity":"불투명도","size":"크기","angle":"각도","clockwise":"양수는 시계 방향","wordGap":"글자 간격","lineGap":"줄 간격","download":"다운로드","reset":"기본값으로","exporting":"내보내는 중","position":"위치 {x}%, {y}%. 판 위에서 글을 끌어 옮깁니다.","positionClip":"위치 {x}%, {y}%. 글이 화면보다 넓어 가운데로 맞추고 가장자리를 잘랐습니다.","tileHint":"무늬는 사진 가운데에 맞춥니다. 반복은 끌어 옮길 수 없습니다.","keepTile":"반복은 유지됩니다 크기 {size} · 각도 {angle}° · 글자 간격 {word} · 줄 간격 {line}","keepSingle":"하나는 유지됩니다 크기 {size} · 각도 {angle}° · 위치 {x}%, {y}%","aboutPx":" · 약 {n}px","fileMeta":"{w} × {h}픽셀 · 다운로드 {plan}","jpegLabel":"JPEG, 품질 0.92","webpLabel":"WebP, 품질 0.92","gifLabel":"PNG, 첫 프레임만","badType":"JPEG, PNG, WebP, GIF만 받을 수 있습니다. JPEG나 PNG로 바꾸세요.","cantOpen":"이 브라우저는 그 그림을 열지 못합니다. JPEG나 PNG로 바꾸세요.","onlyFirst":"파일을 여러 개 놓았습니다. 첫 번째만 사용했습니다.","tooBig":"한 변이 브라우저 캔버스 한도를 넘습니다. 줄이지 않았고, 내보내지도 않았습니다.","exportFail":"이 브라우저는 파일을 내보내지 못했습니다.","started":"다운로드를 시작했습니다: {name}","dropOnTable":"사진을 판 위에 놓아야 바꿀 수 있습니다.","previewSingle":"미리보기, 워터마크 하나","previewTile":"미리보기, 반복 워터마크","seoH2":"사용 방법","privacy":"사진과 입력한 글은 이 기기에만 남습니다. 업로드되거나 저장되지 않습니다.","step1":"사진 한 장을 고릅니다.","step2":"글을 하나 두거나, 사진 전체에 반복합니다.","step3":"새 파일을 다운로드합니다. 원본은 그대로입니다.","switchLabel":"한국어로 보기","langLabel":"언어","close":"닫기"};window.WM_LANGS=[{"code":"en","href":"../","offer":"Continue in English"},{"code":"zh","href":"../zh/","offer":"用简体中文打开"},{"code":"fr","href":"../fr/","offer":"Continuer en français"},{"code":"ja","href":"../ja/","offer":"日本語で開く"},{"code":"ko","href":"./","offer":"한국어로 보기"},{"code":"es","href":"../es/","offer":"Continuar en español"}];</script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

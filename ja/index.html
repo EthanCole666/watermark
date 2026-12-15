@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>写真に透かしを入れる。ブラウザの中だけで完了</title>
+  <meta name="description" content="ブラウザで写真に文字を入れます。写真と入力した文字はこの端末だけに残り、送信も保存もされません。">
+  <link rel="canonical" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="en" href="https://watermark.example/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="fr" href="https://watermark.example/fr/">
+    <link rel="alternate" hreflang="ja" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="ko" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="es" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="x-default" href="https://watermark.example/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="写真に透かしを入れる。ブラウザの中だけで完了">
+  <meta property="og:description" content="ブラウザで写真に文字を入れます。写真と入力した文字はこの端末だけに残り、送信も保存もされません。">
+  <meta property="og:url" content="https://watermark.example/ja/">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="写真に透かしを入れる。ブラウザの中だけで完了">
+  <meta name="twitter:description" content="ブラウザで写真に文字を入れます。写真と入力した文字はこの端末だけに残り、送信も保存もされません。">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"透かし","description":"ブラウザで写真に文字を入れます。写真と入力した文字はこの端末だけに残り、送信も保存もされません。","url":"https://watermark.example/ja/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>透かし</h1>
+        <p>写真はこの端末から出ません</p>
+      </div>
+      <nav class="langs" aria-label="言語"><a href="../" data-lang-link="en">English</a><a href="../zh/" data-lang-link="zh">中文</a><a href="../fr/" data-lang-link="fr">Français</a><a href="./" data-lang-link="ja" aria-current="page">日本語</a><a href="../ko/" data-lang-link="ko">한국어</a><a href="../es/" data-lang-link="es">Español</a></nav>
+      <div class="lang-offer" id="langOffer" hidden>
+        <a id="langOfferLink" href=""></a>
+        <button type="button" id="langOfferClose" aria-label="閉じる">×</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="plate is-empty" id="plate">
+        <canvas id="view" hidden draggable="false"></canvas>
+        <div class="empty" id="empty">
+          <p>写真を台に置く</p>
+          <span>ファイルをこの枠にドロップしても入れられます</span>
+          <button type="button" class="pick" id="pickEmpty">写真を選ぶ</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rail">
+      <div class="rail-body">
+        <section class="file-line">
+          <button type="button" class="quiet" id="pickRail">写真を選ぶ</button>
+          <p class="meta" id="fileMeta">写真がありません</p>
+        </section>
+        <section>
+          <h2>配置</h2>
+          <div class="modes" role="radiogroup" aria-label="配置">
+            <button type="button" role="radio" data-mode="single" aria-checked="true">一つ</button>
+            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">繰り返し</button>
+          </div>
+          <p class="keep" id="keep"></p>
+        </section>
+        <section>
+          <h2>文字</h2>
+          <div class="field">
+            <label for="text">内容</label>
+            <input class="text-input" id="text" type="text" value="透かし" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="color">色</label>
+              <input id="color" type="color" value="#ffffff">
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="opacity">不透明度</label>
+                <output id="opacityValue" for="opacity">40%</output>
+              </div>
+              <input id="opacity" type="range" min="0" max="100" step="1" value="40">
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 id="modeHeading">一つ</h2>
+          <div class="field">
+            <div class="field-top">
+              <label for="font">大きさ</label>
+              <output id="fontValue" for="font">4.0%</output>
+            </div>
+            <input id="font" type="range" min="1" max="20" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <label for="angle">角度</label>
+              <span class="aside">正の値は時計回り</span>
+              <output id="angleValue" for="angle">0°</output>
+            </div>
+            <input id="angle" type="range" min="-180" max="180" step="1" value="0">
+          </div>
+          <div class="field" id="wordField" hidden>
+            <div class="field-top">
+              <label for="wordGap">字の間隔</label>
+              <output id="wordValue" for="wordGap">8.0%</output>
+            </div>
+            <input id="wordGap" type="range" min="0" max="40" step="0.5" value="8">
+          </div>
+          <div class="field" id="lineField" hidden>
+            <div class="field-top">
+              <label for="lineGap">行の間隔</label>
+              <output id="lineValue" for="lineGap">18.0%</output>
+            </div>
+            <input id="lineGap" type="range" min="0" max="40" step="0.5" value="18">
+          </div>
+          <p class="hint" id="positionHint"></p>
+        </section>
+      </div>
+      <div class="actions">
+        <p class="status" id="status" role="status"></p>
+        <button type="button" class="primary" id="download" disabled>ダウンロード</button>
+        <button type="button" class="quiet" id="reset">初期値に戻す</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="explain">
+    <h2>使い方</h2>
+    <p>写真と入力した文字はこの端末だけに残ります。送信も保存もされません。</p>
+    <ol>
+      <li>写真を一枚選びます。</li>
+      <li>文字を一つ置くか、写真の全体に繰り返します。</li>
+      <li>新しいファイルをダウンロードします。元のファイルはそのままです。</li>
+    </ol>
+  </footer>
+  <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif">
+  <script>window.WM_PAGE="ja";window.WM_STRINGS={"htmlLang":"ja","ogLocale":"ja_JP","hreflang":"ja","short":"日本語","title":"写真に透かしを入れる。ブラウザの中だけで完了","description":"ブラウザで写真に文字を入れます。写真と入力した文字はこの端末だけに残り、送信も保存もされません。","h1":"透かし","tagline":"写真はこの端末から出ません","emptyTitle":"写真を台に置く","emptyHint":"ファイルをこの枠にドロップしても入れられます","choose":"写真を選ぶ","change":"写真を替える","noImage":"写真がありません","place":"配置","single":"一つ","tile":"繰り返し","text":"文字","content":"内容","defaultText":"透かし","color":"色","opacity":"不透明度","size":"大きさ","angle":"角度","clockwise":"正の値は時計回り","wordGap":"字の間隔","lineGap":"行の間隔","download":"ダウンロード","reset":"初期値に戻す","exporting":"書き出し中","position":"位置 {x}%、{y}%。台の上で文字をドラッグします。","positionClip":"位置 {x}%、{y}%。文字が画面より広いため、中央に寄せて端を切っています。","tileHint":"模様は写真の中央に揃います。繰り返しはドラッグできません。","keepTile":"繰り返しは残しています 大きさ {size} · 角度 {angle}° · 字間 {word} · 行間 {line}","keepSingle":"一つは残しています 大きさ {size} · 角度 {angle}° · 位置 {x}%、{y}%","aboutPx":" · 約 {n}px","fileMeta":"{w} × {h} ピクセル · ダウンロード {plan}","jpegLabel":"JPEG、品質 0.92","webpLabel":"WebP、品質 0.92","gifLabel":"PNG、先頭のフレームだけ","badType":"受け取れるのは JPEG、PNG、WebP、GIF だけです。JPEG か PNG にしてください。","cantOpen":"このブラウザではその画像を開けません。JPEG か PNG にしてください。","onlyFirst":"複数のファイルが入りました。使ったのは最初の一つだけです。","tooBig":"一辺がブラウザのキャンバス上限を超えています。縮小せず、書き出してもいません。","exportFail":"このブラウザはファイルを書き出せませんでした。","started":"ダウンロードを開始しました：{name}","dropOnTable":"写真を台の上にドロップすると差し替えられます。","previewSingle":"プレビュー、一つの透かし","previewTile":"プレビュー、繰り返しの透かし","seoH2":"使い方","privacy":"写真と入力した文字はこの端末だけに残ります。送信も保存もされません。","step1":"写真を一枚選びます。","step2":"文字を一つ置くか、写真の全体に繰り返します。","step3":"新しいファイルをダウンロードします。元のファイルはそのままです。","switchLabel":"日本語で開く","langLabel":"言語","close":"閉じる"};window.WM_LANGS=[{"code":"en","href":"../","offer":"Continue in English"},{"code":"zh","href":"../zh/","offer":"用简体中文打开"},{"code":"fr","href":"../fr/","offer":"Continuer en français"},{"code":"ja","href":"./","offer":"日本語で開く"},{"code":"ko","href":"../ko/","offer":"한국어로 보기"},{"code":"es","href":"../es/","offer":"Continuar en español"}];</script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

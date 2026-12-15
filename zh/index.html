@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给照片加水印，只在浏览器里完成</title>
+  <meta name="description" content="在浏览器里给照片加上文字。照片和你输入的文字只留在这台设备上，不会被上传或保存。">
+  <link rel="canonical" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="en" href="https://watermark.example/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://watermark.example/zh/">
+    <link rel="alternate" hreflang="fr" href="https://watermark.example/fr/">
+    <link rel="alternate" hreflang="ja" href="https://watermark.example/ja/">
+    <link rel="alternate" hreflang="ko" href="https://watermark.example/ko/">
+    <link rel="alternate" hreflang="es" href="https://watermark.example/es/">
+    <link rel="alternate" hreflang="x-default" href="https://watermark.example/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="给照片加水印，只在浏览器里完成">
+  <meta property="og:description" content="在浏览器里给照片加上文字。照片和你输入的文字只留在这台设备上，不会被上传或保存。">
+  <meta property="og:url" content="https://watermark.example/zh/">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="给照片加水印，只在浏览器里完成">
+  <meta name="twitter:description" content="在浏览器里给照片加上文字。照片和你输入的文字只留在这台设备上，不会被上传或保存。">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"水印","description":"在浏览器里给照片加上文字。照片和你输入的文字只留在这台设备上，不会被上传或保存。","url":"https://watermark.example/zh/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"zh-Hans","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>水印</h1>
+        <p>照片不会离开这台设备</p>
+      </div>
+      <nav class="langs" aria-label="语言"><a href="../" data-lang-link="en">English</a><a href="./" data-lang-link="zh" aria-current="page">中文</a><a href="../fr/" data-lang-link="fr">Français</a><a href="../ja/" data-lang-link="ja">日本語</a><a href="../ko/" data-lang-link="ko">한국어</a><a href="../es/" data-lang-link="es">Español</a></nav>
+      <div class="lang-offer" id="langOffer" hidden>
+        <a id="langOfferLink" href=""></a>
+        <button type="button" id="langOfferClose" aria-label="关闭">×</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="plate is-empty" id="plate">
+        <canvas id="view" hidden draggable="false"></canvas>
+        <div class="empty" id="empty">
+          <p>把图片放到台面上</p>
+          <span>也可以把文件拖到这个框里</span>
+          <button type="button" class="pick" id="pickEmpty">选择图片</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rail">
+      <div class="rail-body">
+        <section class="file-line">
+          <button type="button" class="quiet" id="pickRail">选择图片</button>
+          <p class="meta" id="fileMeta">未放入图片</p>
+        </section>
+        <section>
+          <h2>放置</h2>
+          <div class="modes" role="radiogroup" aria-label="放置">
+            <button type="button" role="radio" data-mode="single" aria-checked="true">单枚</button>
+            <button type="button" role="radio" data-mode="tile" aria-checked="false" tabindex="-1">平铺</button>
+          </div>
+          <p class="keep" id="keep"></p>
+        </section>
+        <section>
+          <h2>文字</h2>
+          <div class="field">
+            <label for="text">内容</label>
+            <input class="text-input" id="text" type="text" value="水印" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="color">颜色</label>
+              <input id="color" type="color" value="#ffffff">
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label for="opacity">不透明度</label>
+                <output id="opacityValue" for="opacity">40%</output>
+              </div>
+              <input id="opacity" type="range" min="0" max="100" step="1" value="40">
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 id="modeHeading">单枚</h2>
+          <div class="field">
+            <div class="field-top">
+              <label for="font">字号</label>
+              <output id="fontValue" for="font">4.0%</output>
+            </div>
+            <input id="font" type="range" min="1" max="20" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <label for="angle">角度</label>
+              <span class="aside">正值顺时针</span>
+              <output id="angleValue" for="angle">0°</output>
+            </div>
+            <input id="angle" type="range" min="-180" max="180" step="1" value="0">
+          </div>
+          <div class="field" id="wordField" hidden>
+            <div class="field-top">
+              <label for="wordGap">字间距</label>
+              <output id="wordValue" for="wordGap">8.0%</output>
+            </div>
+            <input id="wordGap" type="range" min="0" max="40" step="0.5" value="8">
+          </div>
+          <div class="field" id="lineField" hidden>
+            <div class="field-top">
+              <label for="lineGap">行间距</label>
+              <output id="lineValue" for="lineGap">18.0%</output>
+            </div>
+            <input id="lineGap" type="range" min="0" max="40" step="0.5" value="18">
+          </div>
+          <p class="hint" id="positionHint"></p>
+        </section>
+      </div>
+      <div class="actions">
+        <p class="status" id="status" role="status"></p>
+        <button type="button" class="primary" id="download" disabled>下载</button>
+        <button type="button" class="quiet" id="reset">恢复默认</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="explain">
+    <h2>怎么用</h2>
+    <p>照片和你输入的文字只留在这台设备上，不会被上传或保存。</p>
+    <ol>
+      <li>选择一张图片。</li>
+      <li>放一个文字章，或把这句话平铺到整张图上。</li>
+      <li>下载新文件。原来的文件还在原地。</li>
+    </ol>
+  </footer>
+  <input class="file-input" id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif">
+  <script>window.WM_PAGE="zh";window.WM_STRINGS={"htmlLang":"zh-Hans","ogLocale":"zh_CN","hreflang":"zh-Hans","short":"中文","title":"给照片加水印，只在浏览器里完成","description":"在浏览器里给照片加上文字。照片和你输入的文字只留在这台设备上，不会被上传或保存。","h1":"水印","tagline":"照片不会离开这台设备","emptyTitle":"把图片放到台面上","emptyHint":"也可以把文件拖到这个框里","choose":"选择图片","change":"更换图片","noImage":"未放入图片","place":"放置","single":"单枚","tile":"平铺","text":"文字","content":"内容","defaultText":"水印","color":"颜色","opacity":"不透明度","size":"字号","angle":"角度","clockwise":"正值顺时针","wordGap":"字间距","lineGap":"行间距","download":"下载","reset":"恢复默认","exporting":"正在导出","position":"位置 {x}%，{y}%。在台面上拖动文字。","positionClip":"位置 {x}%，{y}%。在台面上拖动文字。文字超出画面，已尽量置中，边缘被裁切。","tileHint":"图案相对图片居中。平铺不能拖。","keepTile":"平铺仍保留 字号 {size} · 角度 {angle}° · 字距 {word} · 行距 {line}","keepSingle":"单枚仍保留 字号 {size} · 角度 {angle}° · 位置 {x}%，{y}%","aboutPx":" · 约 {n}px","fileMeta":"{w} × {h} 像素 · 下载 {plan}","jpegLabel":"JPEG，质量 0.92","webpLabel":"WebP，质量 0.92","gifLabel":"PNG，只用第一帧","badType":"只接受 JPEG、PNG、WebP、GIF。这个文件请换成 JPEG 或 PNG。","cantOpen":"这张图浏览器打不开。请换成 JPEG 或 PNG。","onlyFirst":"一次放进多张，只用了第一张。","tooBig":"这张图有一边超过浏览器画布上限，没有缩小，也没有导出。","exportFail":"这台浏览器没有把文件导出成功。","started":"已开始下载 {name}","dropOnTable":"拖到台面上才能换图。","previewSingle":"预览，单枚水印","previewTile":"预览，平铺水印","seoH2":"怎么用","privacy":"照片和你输入的文字只留在这台设备上，不会被上传或保存。","step1":"选择一张图片。","step2":"放一个文字章，或把这句话平铺到整张图上。","step3":"下载新文件。原来的文件还在原地。","switchLabel":"用简体中文打开","langLabel":"语言","close":"关闭"};window.WM_LANGS=[{"code":"en","href":"../","offer":"Continue in English"},{"code":"zh","href":"./","offer":"用简体中文打开"},{"code":"fr","href":"../fr/","offer":"Continuer en français"},{"code":"ja","href":"../ja/","offer":"日本語で開く"},{"code":"ko","href":"../ko/","offer":"한국어로 보기"},{"code":"es","href":"../es/","offer":"Continuar en español"}];</script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
